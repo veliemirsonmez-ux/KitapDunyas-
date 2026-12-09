@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_admin_panel"
+        android:icon="@android:drawable/ic_menu_manage"
+        android:title="Yönetim" />
+    <item
+        android:id="@+id/nav_admin_eserler"
+        android:icon="@android:drawable/ic_menu_edit"
+        android:title="Eserler" />
+    <item
+        android:id="@+id/nav_admin_kesif"
+        android:icon="@android:drawable/ic_menu_search"
+        android:title="Kitap Aktar" />
+    <item
+        android:id="@+id/nav_admin_profil"
+        android:icon="@android:drawable/ic_menu_myplaces"
+        android:title="Profil" />
+</menu>

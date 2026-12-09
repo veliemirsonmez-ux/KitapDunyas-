@@ -1,0 +1,403 @@
+\documentclass[conference,10pt]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[shorthands=off,turkish]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\graphicspath{{./}{docs/screenshots/}{uygulama/docs/screenshots/}}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+% Renk ve Listings Ayarları
+\definecolor{codegreen}{rgb}{0.13,0.55,0.13}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codepurple}{rgb}{0.5,0,0.5}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.98}
+\definecolor{primaryblue}{rgb}{0.12,0.23,0.54}
+
+\lstdefinestyle{jsonstyle}{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\fontsize{6.0pt}{7.2pt}\ttfamily,
+    breaklines=true,
+    breakatwhitespace=true,
+    columns=fullflexible,
+    frame=single,
+    framerule=0.4pt,
+    framesep=4pt,
+    rulecolor=\color{codegray!40},
+    keepspaces=true,
+    numbers=none,
+    showstringspaces=false,
+    tabsize=2,
+    aboveskip=8pt,
+    belowskip=6pt,
+    captionpos=b,
+    abovecaptionskip=6pt,
+    belowcaptionskip=4pt,
+    xleftmargin=4pt,
+    xrightmargin=4pt
+}
+
+\lstdefinestyle{kotlinstyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{primaryblue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\fontsize{6.0pt}{7.2pt}\ttfamily,
+    breaklines=true,
+    breakatwhitespace=true,
+    columns=fullflexible,
+    frame=single,
+    framerule=0.4pt,
+    framesep=4pt,
+    rulecolor=\color{codegray!40},
+    keepspaces=true,
+    numbers=none,
+    showstringspaces=false,
+    tabsize=2,
+    aboveskip=8pt,
+    belowskip=6pt,
+    captionpos=b,
+    abovecaptionskip=6pt,
+    belowcaptionskip=4pt,
+    xleftmargin=4pt,
+    xrightmargin=4pt
+}
+\renewcommand{\lstlistingname}{Listeleme}
+
+\begin{document}
+
+\title{Kitap Dünyası: Rol Tabanlı Erişim Denetimi, NoSQL Firestore Veritabanı ve Hibrit Çevrimdışı Eşzamanlama Mimarisine Sahip E-Ticaret ve Kitaplık Mobil Uygulaması}
+
+\author{\IEEEauthorblockN{Veli Emir Sönmez}
+\IEEEauthorblockA{Öğrenci No: 251307087\\
+Bilişim Sistemleri Mühendisliği Bölümü, Teknoloji Fakültesi\\
+Kocaeli Üniversitesi, Kocaeli, Türkiye\\
+E-posta: 251307087@kocaeli.edu.tr}
+}
+
+\maketitle
+
+\begin{abstract}
+Mobil cihazların yaygınlaşması, kitap keşfi ve çevrimiçi kitap ticaretini mobil uygulamaların merkezine taşımıştır. Bu çalışmada; Android Studio'nun \textbf{Empty Views Activity} mimarisi, Kotlin programlama dili, XML yerleşim dosyaları (\texttt{res/layout/}), \textbf{ViewBinding}, \textbf{RecyclerView} ve \textbf{Material Components 3} kullanılarak rol tabanlı erişim kontrolü (RBAC: Admin ve User) barındıran ``Kitap Dünyası'' e-ticaret ve kitaplık uygulaması geliştirilmiştir. Uygulama, Google Firebase Cloud Firestore NoSQL doküman veritabanı (\texttt{kitapproje-167f4}) üzerinde 2,5 saniyelik zaman aşımı koruması (\texttt{bulutDeneme}) ve çevrimdışı öncelikli (\textit{offline-first}) yedekleme ile kesintisiz çalışmaktadır. Sistem; Google Books ve OpenLibrary REST API'leri üzerinden canlı kitap arama, ExchangeRate-API ile Türk Lirası bazlı anlık döviz kuru (USD/EUR) hesaplama ve cihazın ivmeölçer (\textit{accelerometer}) sensörünü dinleyerek sallama (\textit{shake}) hareketiyle rastgele kitap önerisi sunma yeteneklerine sahiptir. Tüm işlevler, 11 ayrı XML ekranı üzerinde yalın ve sunuma elverişli bir yapıyla gerçeklenmiştir.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Android, Kotlin, Empty Views Activity, XML, ViewBinding, Material Components 3, Firebase Cloud Firestore, NoSQL, RBAC, REST API, İvmeölçer Sensörü.
+\end{IEEEkeywords}
+
+\section{Giriş}
+Akıllı telefonların donanım kapasitesi ve ağ erişilebilirliğindeki artış, kullanıcıların kütüphane yönetimi ve kitap alışverişi ihtiyaçlarını tek bir mobil uygulama altında toplamasını kolaylaştırmıştır. Kocaeli Üniversitesi Teknoloji Fakültesi Bilişim Sistemleri Mühendisliği Bölümü TBL223 Mobil Uygulama Geliştirme Dersi kapsamında yürütülen bu projenin amacı; Android'in klasik \textbf{Empty Views Activity} (XML + \texttt{AppCompatActivity} + \texttt{Fragment} + \texttt{ViewBinding}) mimarisini kullanarak kullanıcı yönetimi, NoSQL veri modelleme, harici REST servis entegrasyonu ve donanım sensörü etkileşimini uçtan uca uygulamaktır.
+
+Proje şartnamesinde yer alan Temel Kullanıcı Yönetimi, Rol Tabanlı Erişim Kontrolü (Admin ve User yetki sınırları), en az iki farklı Web API kullanımı, en az 7 ekran tasarımı, NoSQL veritabanı CRUD döngüsü, en az 10'ar kayıt tohumlama ve veritabanı yedeği gereksinimleri ``Kitap Dünyası'' uygulaması kapsamında eksiksiz olarak karşılanmıştır.
+
+\section{Yöntem ve Sistem Mimarisi}
+
+\subsection{Empty Views Activity Katmanlı Mimarisi}
+Geliştirilen sistem, Şekil~\ref{fig:mimari}'de gösterildiği gibi arayüz, merkezi durum/depo ve bulut/yerel veri olmak üzere üç temel katmanda yapılandırılmıştır. Tüm ekranlar \texttt{res/layout/} altında XML dosyaları olarak tanımlanmış, Kotlin sınıflarına \texttt{ViewBinding} aracılığıyla bağlanmıştır. Listeler \texttt{RecyclerView} adaptörleriyle, alt gezinme \texttt{BottomNavigationView} ile, yönetici alt görünümleri \texttt{TabLayout} ile ve kitap kapakları \texttt{Coil} kütüphanesiyle yönetilmektedir.
+
+\begin{figure}[htbp]
+\centering
+\fontsize{7pt}{8.4pt}\selectfont
+\setlength{\tabcolsep}{2.5pt}
+\fbox{\parbox{0.92\columnwidth}{
+\centering
+\textbf{Arayüz Katmanı (Empty Views Activity: XML + ViewBinding + MDC 3)}\\[1mm]
+\begin{tabular}{|p{0.28\columnwidth}|p{0.28\columnwidth}|p{0.28\columnwidth}|}
+\hline
+\centering \textbf{Auth \& Katalog} \newline (Login, Register, Catalog, Detail) & \centering \textbf{Keşif \& Alışveriş} \newline (Explore, Cart, Orders, Profile) & \centering \textbf{Yönetim Paneli} \newline (AdminFragment: 4 TabLayout Sekmesi) \tabularnewline
+\hline
+\end{tabular}
+\vspace{1.5mm}
+
+$\boldsymbol{\Downarrow}$ \quad \textit{Merkezi Durum (\texttt{AppState.kt}) \& Yaşam Döngüsü} \quad $\boldsymbol{\Downarrow}$
+\vspace{1.5mm}
+
+\textbf{İş Mantığı, API ve Sensör Katmanı}\\[1mm]
+\begin{tabular}{|p{0.43\columnwidth}|p{0.43\columnwidth}|}
+\hline
+\centering \textbf{FirebaseRepository} \newline CRUD, RBAC, \texttt{bulutDeneme} (2.5s) & \centering \textbf{Donanım \& Web API} \newline \texttt{ShakeDetector}, \texttt{ApiServices} \tabularnewline
+\hline
+\end{tabular}
+\vspace{1.5mm}
+
+$\boldsymbol{\Downarrow}$ \quad \textit{Offline-First Fallback + Çift Yönlü Bulut Eşzamanlama} \quad $\boldsymbol{\Downarrow}$
+\vspace{1.5mm}
+
+\textbf{Veri Katmanı (Cloud Firestore \texttt{kitapproje-167f4} \& Yerel Tohum)}\\[1mm]
+\begin{tabular}{|c|c|c|}
+\hline
+\texttt{books} (12 kayıt) & \texttt{users} (10 kayıt) & \texttt{orders} (2+ kayıt) \\
+\hline
+\end{tabular}
+}}
+\caption{Kitap Dünyası Empty Views Activity Katmanlı Sistem Mimarisi.}
+\label{fig:mimari}
+\end{figure}
+
+\subsection{Rol Tabanlı Erişim Denetimi (RBAC)}
+Uygulama iki farklı kullanıcı rolü üzerine kurulmuştur:
+\begin{itemize}[leftmargin=*,noitemsep,topsep=1pt]
+    \item \textbf{Yönetici (Admin):} \texttt{MainActivity} araç çubuğundaki rol kontrollü düğme ile 4 sekmeli \texttt{AdminFragment} paneline geçer. Kitap ekleme/düzenleme/silme, kapak fotoğrafı ekleme/düzenleme/temizleme, satış durumu (\texttt{satistaMi}) değiştirme; kullanıcı listeleme, düzenleme, dondurma/aktif etme ve silme; sipariş onaylama (\textit{Bekliyor} $\rightarrow$ \textit{Onaylandı}) ile tohum veri / JSON yedeği alma yetkilerine sahiptir.
+    \item \textbf{Standart Kullanıcı (User):} Kayıt olma, giriş yapma, şifre sıfırlama, profilinde ad-soyad/e-posta güncelleme, hesabını dondurma, katalogda arama ve kategori filtreleme, kitap detayında canlı döviz kuru görme, sepete ekleme/çıkarma ve GPS destekli adres doldurma ile sipariş verme yetkilerine sahiptir.
+\end{itemize}
+
+\subsection{NoSQL Cloud Firestore Veritabanı Mimarisi}
+Veriler Google Cloud Firestore (\texttt{kitapproje-167f4}, konsol: \url{https://console.firebase.google.com/project/kitapproje-167f4/firestore}) üzerinde \texttt{users} (10+ kayıt), \texttt{books} (12 kayıt) ve \texttt{orders} (2+ kayıt) koleksiyonlarında tutulmaktadır. Koleksiyonlar arası varlık-ilişki diyagramı (ERD) Şekil~\ref{fig:erd}'de, doküman alan şeması ise Çizelge~\ref{tab:erd}'de sunulmuştur. Tüm koleksiyonların canlı NoSQL yedeği \texttt{firebase\_database\_backup.json} dosyasında saklanmakta ve Admin panelinden yeniden üretilebilmektedir.
+
+\begin{figure}[htbp]
+\centering
+\fontsize{6.8pt}{8.2pt}\selectfont
+\setlength{\tabcolsep}{2pt}
+\fbox{\parbox{0.93\columnwidth}{
+\centering
+\textbf{Varlık-İlişki Diyagramı (NoSQL Cloud Firestore ERD)}\\[1.5mm]
+\begin{tabular}{|l|}
+\hline
+\textbf{USERS} (\texttt{PK: uid}) \\
+\texttt{adSoyad, eposta, role, aktifMi, kayitTarihi} \\
+\hline
+\end{tabular}
+\\[1mm]
+$1 \;\Big\downarrow\; \text{\textit{oluşturur (kullaniciId)}}$
+\\[1mm]
+\begin{tabular}{|l|}
+\hline
+\textbf{ORDERS} (\texttt{PK: id}, \texttt{FK: kullaniciId}) \\
+\texttt{aliciAdi, teslimatAdresi, kalemler[], toplamTutar, durum} \\
+\hline
+\end{tabular}
+\\[1mm]
+$N \;\Big\updownarrow\; \text{\textit{içerir (kalemler.kitapId)}}$
+\\[1mm]
+\begin{tabular}{|l|}
+\hline
+\textbf{BOOKS} (\texttt{PK: id}) \\
+\texttt{baslik, yazar, fiyat, stok, saticiAdi, kategori, satistaMi} \\
+\hline
+\end{tabular}
+}}
+\caption{Cloud Firestore Koleksiyonları Varlık-İlişki Diyagramı (ERD).}
+\label{fig:erd}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{NoSQL Cloud Firestore Varlık ve Alan Mimarisi (\texttt{kitapproje-167f4})}
+\label{tab:erd}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Koleksiyon} & \textbf{Alan Adı} & \textbf{Veri Tipi ve Tanımı} \\ \midrule
+\texttt{users} & \texttt{uid} & String (PK, Firebase Auth / Yerel UID) \\
+(10 kayıt) & \texttt{adSoyad}, \texttt{eposta} & String (Ad Soyad ve E-posta) \\
+ & \texttt{role}, \texttt{aktifMi} & String (``admin''/``user''), Boolean (Aktiflik) \\
+ & \texttt{kayitTarihi} & Long (Milisaniye Zaman Damgası) \\ \midrule
+\texttt{books} & \texttt{id} & String (PK, Kitap Doküman Kimliği) \\
+(12 kayıt) & \texttt{baslik}, \texttt{yazar} & String (Kitap Başlığı ve Yazar) \\
+ & \texttt{fiyat}, \texttt{stok} & Double (TL Fiyat), Int (Envanter Adedi) \\
+ & \texttt{saticiAdi}, \texttt{kategori} & String (Sahaf/Mağaza ve Edebi Tür) \\
+ & \texttt{kapakUrl}, \texttt{satistaMi} & String (Görsel URL), Boolean (Satışta) \\
+ & \texttt{isbn}, \texttt{sayfaSayisi} & String (ISBN), Int (Sayfa Sayısı) \\ \midrule
+\texttt{orders} & \texttt{id}, \texttt{kullaniciId} & String (PK Sipariş No, FK Kullanıcı UID) \\
+(2+ kayıt) & \texttt{aliciAdi}, \texttt{teslimatAdresi} & String (Alıcı ve GPS/Metin Adresi) \\
+ & \texttt{kalemler}, \texttt{toplamTutar} & List$<$SiparisKalemi$>$, Double (TL Toplam) \\
+ & \texttt{durum}, \texttt{olusturmaTarihi} & String (``Bekliyor''/``Onaylandı''), Long \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{2,5 sn Zaman Aşımı Korumalı Hibrit Eşzamanlama}
+Sunum ve laboratuvar ortamlarında yavaş internet veya ağ kesintisi durumunda uygulamanın kilitlenmesini önlemek için \texttt{FirebaseRepository} içinde \texttt{bulutDeneme} yardımcı fonksiyonu geliştirilmiştir. Her Firestore/Auth çağrısı \texttt{withTimeoutOrNull(2500L)} bloğunda çalıştırılır; 2,5 saniye içinde yanıt gelmezse veya ağ erişimi yoksa uygulama hafızadaki 12 kitap ve 10 kullanıcı tohumu üzerinden çevrimdışı öncelikli (\textit{offline-first}) çalışmaya devam eder.
+
+\subsection{Harici Web REST API ve Donanım Sensörü Entegrasyonu}
+\begin{enumerate}[leftmargin=*,noitemsep,topsep=1pt]
+    \item \textbf{Google Books \& OpenLibrary REST API (\texttt{ExploreFragment}):} Aranan anahtar kelimeye göre kitap adı, yazar, sayfa sayısı, ISBN ve kapak görseli asenkron çekilir. Google Books kota sınırında (HTTP 429) otomatik olarak OpenLibrary API'sine geçilir; yönetici sonucu tek dokunuşla kataloğa ekleyebilir.
+    \item \textbf{ExchangeRate-API (\texttt{BookDetailActivity}, \texttt{CartFragment}):} \url{https://open.er-api.com/v6/latest/TRY} servisinden alınan güncel kurlarla TL fiyatları canlı olarak USD (\$) ve EUR (€) cinsinden gösterilir.
+    \item \textbf{İvmeölçer Sensörü (\texttt{ShakeDetector.kt}, \texttt{MainActivity.kt}):} İvmeölçer (\texttt{TYPE\_ACCELEROMETER}) verisinden net ivme hesaplanır:
+    \begin{equation}
+    a_{\text{net}} = \sqrt{a_x^2 + a_y^2 + a_z^2} - g
+    \end{equation}
+    Bileşke ivme $13.5\,\text{m/s}^2$ eşiğini aştığında \texttt{Vibrator} ile titreşim üretilir ve ``Şanslı Kitap Önerisi'' diyaloğu açılır.
+\end{enumerate}
+
+\subsection{Sipariş, Stok ve Güvenli Giriş Algoritmaları}
+Sipariş oluşturma ve stok düşme akışı Algoritma~\ref{alg:order}'de, 2,5 saniyelik zaman aşımı ve pasif hesap kontrolü içeren giriş fonksiyonu ise Listeleme~\ref{lst:auth}'te verilmiştir.
+
+\begin{algorithm}[H]
+\caption{Sipariş Verme ve Otomatik Stok Düşme (\texttt{siparisVer})}
+\label{alg:order}
+\begin{algorithmic}[1]
+\Require $\mathcal{C}$: \texttt{AppState.sepet} Kalemleri, $\mathcal{A}$: Teslimat Adresi
+\Ensure $\mathcal{S}_{\text{id}}$: Oluşturulan Sipariş Kimliği
+\If{$\mathcal{A}$ boş ise veya $\mathcal{C}$ boş ise}
+    \State \Return Hata(``Eksik Bilgi'')
+\EndIf
+\State $T \gets \sum_{k \in \mathcal{C}} (k.\text{birimFiyat} \times k.\text{adet})$
+\State $\mathcal{O} \gets \text{Siparis}(\mathcal{S}_{\text{id}}, \text{KullaniciId}, \mathcal{A}, \mathcal{C}, T, \text{``Bekliyor''})$
+\State $\text{bulutDeneme}\{\text{Firestore.orders.set}(\mathcal{O})\}$ + Yerel Liste Güncelle
+\For{\textbf{each} $k \in \mathcal{C}$}
+    \State $M \gets \text{Kitap}(k.\text{kitapId}).\text{stok}$
+    \State $\text{StokGuncelle}(k.\text{kitapId}, \max(0, M - k.\text{adet}))$
+\EndFor
+\State \Return $\mathcal{S}_{\text{id}}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{lstlisting}[style=kotlinstyle, caption={Zaman Aşımı ve Pasif Hesap Korumalı Giriş (\texttt{FirebaseRepository.kt}).}, label={lst:auth}]
+private suspend fun <T> bulutDeneme(block: suspend () -> T): T? =
+    try { withTimeoutOrNull(2500L) { block() } } catch (_: Exception) { null }
+
+suspend fun girisYap(eposta: String, sifre: String): Result<Kullanici> {
+    val temizEposta = eposta.trim().lowercase()
+    val bulutSonuc = bulutDeneme {
+        val authRes = auth.signInWithEmailAndPassword(temizEposta, sifre.trim()).await()
+        val uid = authRes.user?.uid ?: ""
+        val doc = db.collection("users").document(uid).get().await()
+        if (doc != null && doc.exists()) {
+            val aktifMi = doc.getBoolean("aktifMi") ?: true
+            if (!aktifMi) {
+                auth.signOut() // Pasif/dondurulmus hesap engellenir
+                Result.failure<Kullanici>(Exception("Bu hesap dondurulmustur."))
+            } else {
+                Result.success(Kullanici(uid, doc.getString("adSoyad") ?: "",
+                    temizEposta, doc.getString("role") ?: "user", aktifMi))
+            }
+        } else null
+    }
+    if (bulutSonuc != null) return bulutSonuc
+    // Offline-first yerel dogrulama fallback
+    val yerel = yerelKullaniciListesi.find { it.eposta.equals(temizEposta, true) }
+    if (yerel != null && !yerel.aktifMi) return Result.failure(Exception("Hesap pasiftir."))
+    return if (yerel != null && sifre.trim() == DEMO_STANDART_SIFRE) Result.success(yerel)
+           else Result.failure(Exception("Gecersiz giris bilgisi."))
+}
+\end{lstlisting}
+
+\section{Ekran Tasarımları ve Kullanıcı Deneyimi}
+Uygulama, en az 7 ekran şartını aşacak biçimde toplam \textbf{11 ayrı XML ekranından} oluşmaktadır:
+\begin{itemize}[leftmargin=*,noitemsep,topsep=2pt]
+    \item \textbf{Kimlik Doğrulama:} \texttt{LoginActivity}, \texttt{RegisterActivity}, \texttt{ResetPasswordActivity}
+    \item \textbf{Ana Çerçeve ve Alışveriş:} \texttt{MainActivity}, \texttt{CatalogFragment}, \texttt{BookDetailActivity}, \texttt{ExploreFragment}, \texttt{CartFragment}, \texttt{OrdersFragment}
+    \item \textbf{Hesap ve Yönetim:} \texttt{ProfileFragment} ve 4 sekmeli \texttt{AdminFragment}
+\end{itemize}
+
+Emülatör üzerinde alınan güncel Empty Views Activity ekran görüntüleri Şekil~\ref{fig:screens1}--\ref{fig:screens4}'te sunulmuştur:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\columnwidth]{screen_auth.png}
+\includegraphics[width=0.45\columnwidth]{screen_catalog.png}
+\caption{Sol: \texttt{LoginActivity} (Giriş ve Demo Giriş), Sağ: \texttt{CatalogFragment} (XML Katalog ve Filtreler).}
+\label{fig:screens1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\columnwidth]{screen_detail.png}
+\includegraphics[width=0.45\columnwidth]{screen_cart.png}
+\caption{Sol: \texttt{BookDetailActivity} (Detay ve Canlı Döviz Kuru), Sağ: \texttt{CartFragment} (Sepet ve GPS Adres).}
+\label{fig:screens2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\columnwidth]{screen_kesif_loaded.png}
+\includegraphics[width=0.45\columnwidth]{screen_profile.png}
+\caption{Sol: \texttt{ExploreFragment} (Google Books/OpenLibrary API), Sağ: \texttt{ProfileFragment} (Bilgi Güncelleme \& Dondurma).}
+\label{fig:screens3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\columnwidth]{screen_admin_books.png}
+\includegraphics[width=0.45\columnwidth]{screen_admin_orders.png}
+\caption{Sol: \texttt{AdminFragment} Kitaplar Sekmesi (CRUD + Fotoğraf), Sağ: \texttt{AdminFragment} Siparişler Onay Sekmesi.}
+\label{fig:screens4}
+\end{figure}
+
+\section{Deneysel Sonuçlar ve Doğrulama}
+Uygulama Android Studio ortamında Pixel 5 emülatörü üzerinde uçtan uca test edilmiştir. İşlevsel doğrulama matrisi Çizelge~\ref{tab:testler}'de, örnek NoSQL JSON yedek çıktısı Listeleme~\ref{lst:json_backup}'te yer almaktadır.
+
+\begin{table}[H]
+\centering
+\caption{İşlevsel Doğrulama ve Test Matrisi}
+\label{tab:testler}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{İşlevsel Modül} & \textbf{Test Senaryosu} & \textbf{Beklenen Sonuç} & \textbf{Durum} \\ \midrule
+Auth & Geçersiz şifre / pasif hesap girişi & Uyarı ve giriş engeli & Başarılı \\
+Profil & Ad-soyad/e-posta güncelleme, dondurma & Firestore + yerel kayıt & Başarılı \\
+Admin Kitap & Ekle/düzenle/fotoğraf/satış toggle & Katalogda anlık etki & Başarılı \\
+Admin Kullanıcı & Listele, düzenle, dondur/aktif et, sil & Rol ve aktiflik değişimi & Başarılı \\
+Sepet \& Sipariş & GPS adres doldurma + sipariş verme & Stok düşüşü ve fiş & Başarılı \\
+Admin Sipariş & Sipariş onaylama (\texttt{AdminFragment}) & ``Onaylandı'' durumu & Başarılı \\
+Web API 1 \& 2 & Kitap arama + canlı USD/EUR kurları & Güncel liste ve tutar & Başarılı \\
+Sensör \& Yedek & Sallama diyaloğu + JSON yedek üretimi & Titreşim ve JSON çıktı & Başarılı \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{lstlisting}[style=jsonstyle, float=htbp, caption={NoSQL Firestore Yedek Yapısı (\texttt{firebase\_database\_backup.json}).}, label={lst:json_backup}]
+{
+  "projeAdi": "TBL223 Mobil Uygulama Gelistirme - Kitap Dunyasi",
+  "projeId": "kitapproje-167f4",
+  "koleksiyonlar": {
+    "books": [
+      {"id": "kitap_1", "baslik": "Suc ve Ceza", "fiyat": 175.0, "stok": 14, "satistaMi": true},
+      {"id": "kitap_2", "baslik": "Simyaci", "fiyat": 120.0, "stok": 8, "satistaMi": true}
+    ],
+    "users": [
+      {"uid": "seed_1", "adSoyad": "Veli Emir Sonmez", "role": "admin", "aktifMi": true},
+      {"uid": "seed_2", "adSoyad": "Ahmet Yilmaz", "role": "user", "aktifMi": true}
+    ]
+  }
+}
+\end{lstlisting}
+
+\section{Savunma ve İster Eşleştirme Kılavuzu}
+Canlı jüri sunumunda her isterin karşılık geldiği Kotlin ve XML dosyaları Çizelge~\ref{tab:savunma}'de özetlenmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Proje İsterleri ve Kaynak Kod Referansları}
+\label{tab:savunma}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Proje İsteri} & \textbf{Kaynak Kod / XML Dosyası} & \textbf{Bileşen / Fonksiyon} \\ \midrule
+İster 2.1 (Kayıt/Giriş/Şifre) & \texttt{Login/Register/ResetPasswordActivity.kt} & \texttt{kayitOl()}, \texttt{girisYap()}, \texttt{sifreSifirla()} \\
+İster 2.1 (Profil \& Dondurma) & \texttt{ui/ProfileFragment.kt} (\texttt{fragment\_profile.xml}) & \texttt{adSoyadGuncelle()}, \texttt{hesabiPasiflestir()} \\
+İster 2.2.1 (Admin 4 Sekme) & \texttt{ui/AdminFragment.kt} (\texttt{fragment\_admin.xml}) & Kitaplar, Kullanıcılar, Siparişler, Yedek \\
+İster 2.2.2 (Katalog \& Detay) & \texttt{ui/CatalogFragment.kt}, \texttt{BookDetailActivity.kt} & \texttt{RecyclerView}, Coil, Döviz Kutusu \\
+İster 2.2.2 (Sepet \& Sipariş) & \texttt{ui/CartFragment.kt}, \texttt{ui/OrdersFragment.kt} & \texttt{AppState}, GPS Adres, \texttt{siparisVer()} \\
+İster 2.3 (Web API 1 \& 2) & \texttt{data/ApiServices.kt}, \texttt{ui/ExploreFragment.kt} & \texttt{googleKitapAra()}, \texttt{guncelKurlariGetir()} \\
+İster 2.3 (Sensör) & \texttt{sensor/ShakeDetector.kt}, \texttt{MainActivity.kt} & \texttt{TYPE\_ACCELEROMETER}, \texttt{Vibrator} \\
+İster 2.3 (Offline \& Yedek) & \texttt{data/FirebaseRepository.kt}, Kök Dizin & \texttt{bulutDeneme()}, \texttt{firebase\_database\_backup.json} \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Sonuç ve Gelecek Çalışmalar}
+Bu çalışma ile TBL223 Mobil Uygulama Geliştirme dersinin tüm teknik ve işlevsel isterleri Android Studio Empty Views Activity (XML + ViewBinding + Material Components 3) mimarisiyle eksiksiz olarak gerçeklenmiştir. Yalın merkezi durum yönetimi (\texttt{AppState.kt}), 2,5 saniye zaman aşımı korumalı hibrit Firestore senkronizasyonu ve 11 ayrı XML ekranı ile sunuma ve dağıtıma hazır bir mobil uygulama ortaya konulmuştur. Gelecek çalışmalarda barkod (ISBN) kamera tarayıcısı ve anlık bildirim (FCM) desteği eklenmesi planlanmaktadır.
+
+\begin{thebibliography}{00}
+\bibitem{viewbinding} Android Developers, ``View Binding and XML Layouts,'' \url{https://developer.android.com/topic/libraries/view-binding}, 2026.
+\bibitem{mdc} Material Design, ``Material Components for Android (MDC-Android 3),'' \url{https://github.com/material-components/material-components-android}, 2026.
+\bibitem{firestore} Firebase, ``Cloud Firestore Documentation,'' \url{https://firebase.google.com/docs/firestore}, 2026.
+\bibitem{openlibrary} Internet Archive, ``Open Library Developer API,'' \url{https://openlibrary.org/developers/api}, 2026.
+\bibitem{exchangerate} ExchangeRate-API, ``Open Access Foreign Exchange Rates API,'' \url{https://open.er-api.com}, 2026.
+\bibitem{sensors} Android Open Source Project, ``Motion Sensors and Accelerometer,'' \url{https://developer.android.com/develop/sensors-and-location/sensors/sensors_motion}, 2026.
+\end{thebibliography}
+
+\end{document}
